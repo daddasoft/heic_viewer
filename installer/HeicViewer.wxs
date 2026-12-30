@@ -36,6 +36,14 @@
               <RegistryValue Root="HKCU" Key="Software\HEICViewer\Installer" Name="Readme" Type="integer" Value="1" KeyPath="yes" />
               <File Id="ReadmeFile" Source="$(var.AppSource)\README.md" />
             </Component>
+            <Component Id="ApplicationLicense" Guid="C564077B-C86A-4C92-8575-1A54DC09DC02" Win64="yes">
+              <RegistryValue Root="HKCU" Key="Software\HEICViewer\Installer" Name="License" Type="integer" Value="1" KeyPath="yes" />
+              <File Id="ApplicationLicenseFile" Source="$(var.AppSource)\LICENSE" />
+            </Component>
+            <Component Id="DependencySummary" Guid="67C0625F-0AB4-41D6-9BD9-7FF2B2F7F253" Win64="yes">
+              <RegistryValue Root="HKCU" Key="Software\HEICViewer\Installer" Name="DependencySummary" Type="integer" Value="1" KeyPath="yes" />
+              <File Id="DependencySummaryFile" Source="$(var.AppSource)\THIRD_PARTY.md" />
+            </Component>
             <Directory Id="NOTICESFOLDER" Name="ThirdParty">
               <Component Id="ThirdPartyNotices" Guid="CA992D8B-6511-4FBB-A220-C725410220AE" Win64="yes">
                 <RegistryValue Root="HKCU" Key="Software\HEICViewer\Installer" Name="Notices" Type="integer" Value="1" KeyPath="yes" />
@@ -51,6 +59,7 @@
     <Feature Id="MainFeature" Title="HEIC Viewer" Level="1" Absent="disallow">
       <ComponentRef Id="ViewerExe" /><ComponentRef Id="NativeDecoder" />
       <ComponentRef Id="UsageInstructions" /><ComponentRef Id="ThirdPartyNotices" />
+      <ComponentRef Id="ApplicationLicense" /><ComponentRef Id="DependencySummary" />
     </Feature>
     <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
     <UI>

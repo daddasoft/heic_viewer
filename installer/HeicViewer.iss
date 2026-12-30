@@ -38,6 +38,8 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 Source: "{#AppSource}\HeicViewer.Native.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#AppSource}\Magick.Native-Q8-x64.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#AppSource}\README.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#AppSource}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#AppSource}\THIRD_PARTY.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#AppSource}\ThirdParty\*"; DestDir: "{app}\ThirdParty"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]

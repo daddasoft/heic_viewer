@@ -1,0 +1,52 @@
+name: Windows CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Test WPF viewer
+        run: dotnet run --project tests/HeicViewer.SmokeTests -c Release
+      - name: Publish Native AOT viewer
+        run: dotnet publish src/HeicViewer.Native -c Release -o artifacts/HeicViewer-NativeAOT
+      - name: Test native executable
+        run: ./scripts/Test-Native.ps1
+      - name: Package portable app
+        run: ./scripts/Package-Portable.ps1
+      - name: Upload portable build
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: HeicViewer-NativeAOT-win-x64
+          path: artifacts/release/*.zip
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload native test report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: native-self-test-report
+          path: artifacts/HeicViewer-NativeAOT/self-test-result.txt
+          if-no-files-found: ignore
+          retention-days: 14

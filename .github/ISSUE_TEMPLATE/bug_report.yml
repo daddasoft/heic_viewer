@@ -1,0 +1,38 @@
+name: Bug report
+description: Report a reproducible problem with the viewer or installer.
+body:
+  - type: markdown
+    attributes:
+      value: "For security-sensitive reports, follow SECURITY.md. Do not attach private photos or sensitive metadata."
+  - type: input
+    id: version
+    attributes:
+      label: App version and build
+      description: Include the release version and whether you use Native AOT or WPF.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Windows version and architecture
+      placeholder: Windows 11, x64
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the image format and the smallest reproduction you can share.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs or screenshots
+      description: Remove personal paths, private photos, and other sensitive details.

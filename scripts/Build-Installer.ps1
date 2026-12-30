@@ -45,7 +45,9 @@ foreach ($fileName in @('HeicViewer.Native.exe', 'Magick.Native-Q8-x64.dll', 'Th
     }
 }
 # Keep the packaged usage instructions current even when using the existing portable build.
-Copy-Item -LiteralPath (Join-Path $repoRoot 'README.md') -Destination (Join-Path $sourcePath 'README.md') -Force
+foreach ($documentName in @('README.md', 'LICENSE', 'THIRD_PARTY.md')) {
+    Copy-Item -LiteralPath (Join-Path $repoRoot $documentName) -Destination (Join-Path $sourcePath $documentName) -Force
+}
 New-Item -ItemType Directory -Path $outputPath -Force | Out-Null
 & $CompilerPath "/DAppVersion=$Version" "/DAppSource=$sourcePath" "/DInstallerOutput=$outputPath" $installerScript
 if ($LASTEXITCODE -ne 0) { throw "Installer compilation failed (exit $LASTEXITCODE)." }

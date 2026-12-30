@@ -3,6 +3,7 @@ param(
     [ValidatePattern('^\d+\.\d+\.\d+$')]
     [string] $Version = '1.0.0',
     [string] $WixBinPath,
+    [string] $PublishDirectory,
     [switch] $SkipPublish
 )
 
@@ -36,16 +37,18 @@ $uiExtension = Join-Path $WixBinPath 'WixUIExtension.dll'
 foreach ($toolPath in @($candlePath, $lightPath, $uiExtension)) {
     if (-not (Test-Path -LiteralPath $toolPath -PathType Leaf)) { throw "Missing WiX 3 tool: $toolPath" }
 }
-$sourcePath = Join-Path $repoRoot 'artifacts/HeicViewer-NativeAOT-Portable'
+$sourcePath = if ($PublishDirectory) { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($PublishDirectory) } else { Join-Path $repoRoot 'artifacts/HeicViewer-NativeAOT-Portable' }
 if (-not $SkipPublish) {
-    $sourcePath = Join-Path $repoRoot 'artifacts/HeicViewer-NativeAOT'
+    if (-not $PublishDirectory) { $sourcePath = Join-Path $repoRoot 'artifacts/HeicViewer-NativeAOT' }
     & dotnet publish (Join-Path $repoRoot 'src/HeicViewer.Native/HeicViewer.Native.csproj') -c Release -o $sourcePath "-p:Version=$Version"
     if ($LASTEXITCODE -ne 0) { throw "Native AOT publish failed (exit $LASTEXITCODE)." }
 }
 foreach ($name in @('HeicViewer.Native.exe', 'Magick.Native-Q8-x64.dll', 'ThirdParty/Magick.NET-Notice.txt')) {
     if (-not (Test-Path -LiteralPath (Join-Path $sourcePath $name) -PathType Leaf)) { throw "Missing installer input: $name. Run without -SkipPublish to build the app." }
 }
-Copy-Item -LiteralPath (Join-Path $repoRoot 'README.md') -Destination (Join-Path $sourcePath 'README.md') -Force
+foreach ($documentName in @('README.md', 'LICENSE', 'THIRD_PARTY.md')) {
+    Copy-Item -LiteralPath (Join-Path $repoRoot $documentName) -Destination (Join-Path $sourcePath $documentName) -Force
+}
 $outputPath = Join-Path $repoRoot 'artifacts/installer'
 $objectPath = Join-Path $outputPath 'wix-obj'
 New-Item -ItemType Directory -Path $objectPath -Force | Out-Null

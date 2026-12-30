@@ -1,0 +1,101 @@
+name: Release Native AOT
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate release tag
+        id: version
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if ($env:RELEASE_TAG -notmatch '^v(\d+)\.(\d+)\.(\d+)$') {
+            throw 'Use a stable release tag such as v1.0.0 (three numeric components).'
+          }
+          if ([int]$Matches[1] -gt 255 -or [int]$Matches[2] -gt 255 -or [int]$Matches[3] -gt 65535) {
+            throw 'The release version exceeds Windows Installer version limits.'
+          }
+          "version=$($env:RELEASE_TAG.Substring(1))" >> $env:GITHUB_OUTPUT
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Test WPF viewer
+        run: dotnet run --project tests/HeicViewer.SmokeTests -c Release
+      - name: Publish Native AOT viewer
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+        run: dotnet publish src/HeicViewer.Native -c Release -o artifacts/HeicViewer-NativeAOT "-p:Version=$env:APP_VERSION"
+      - name: Test native executable
+        run: ./scripts/Test-Native.ps1
+      - name: Package portable app
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+        run: ./scripts/Package-Portable.ps1 -Version $env:APP_VERSION
+      - name: Install WiX 3 compiler
+        run: |
+          choco install wixtoolset --version=3.14.1.20250415 -y --no-progress --limit-output
+          if ($LASTEXITCODE -ne 0) { throw 'WiX 3 installation failed.' }
+      - name: Build MSI from the tested native executable
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          ./scripts/Build-Msi.ps1 -SkipPublish -Version $env:APP_VERSION -PublishDirectory artifacts/HeicViewer-NativeAOT
+          Copy-Item "artifacts/installer/HeicViewer-$env:APP_VERSION-x64.msi" artifacts/release/
+      - name: Generate checksums
+        run: |
+          $checksums = Get-ChildItem artifacts/release -File | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)"
+          }
+          $checksums | Set-Content artifacts/release/SHA256SUMS.txt -Encoding utf8NoBOM
+      - name: Upload release files
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: native-aot-release
+          path: artifacts/release/*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Download tested release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: gh run download "$RUN_ID" --name native-aot-release --dir release-files
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" release-files/* --clobber
+          else
+            gh release create "$RELEASE_TAG" release-files/* --verify-tag --title "HEIC Viewer $RELEASE_TAG" --generate-notes
+          fi

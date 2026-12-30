@@ -288,6 +288,8 @@ internal static class Program
         Directory.CreateDirectory(directory);
         try
         {
+            Check(!RuntimeFeature.IsDynamicCodeSupported,"Dynamic code generation disabled in native build");
+            Check(MagickNET.SupportedFormats.Any(f => f.Format == MagickFormat.Heic && f.SupportsReading),"Native HEIC reader available");
             using(var image=new MagickImage(MagickColors.Coral,320,200)) { image.Write(Path.Combine(directory,"photo2.PNG")); image.Write(Path.Combine(directory,"photo10.jpg")); }
             File.WriteAllText(Path.Combine(directory,"photo3.heic"),"damaged");
             File.WriteAllText(Path.Combine(directory,"notes.txt"),"skip");

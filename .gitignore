@@ -3,3 +3,11 @@
 artifacts/
 .vs/
 *.user
+*.suo
+.idea/
+TestResults/
+*.log
+*.pfx
+*.snk
+.env
+.env.*

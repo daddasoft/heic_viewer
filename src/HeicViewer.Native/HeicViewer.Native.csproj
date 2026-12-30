@@ -10,11 +10,16 @@
     <OptimizationPreference>Size</OptimizationPreference>
     <IlcGenerateStackTraceData>true</IlcGenerateStackTraceData>
     <AssemblyName>HeicViewer.Native</AssemblyName>
+    <Authors>daddasoft and contributors</Authors>
+    <RepositoryUrl>https://github.com/daddasoft/heic_viewer</RepositoryUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Magick.NET-Q8-x64" Version="15.1.2" />
     <Compile Include="../HeicViewer/ImageFiles.cs" Link="ImageFiles.cs" />
     <Content Include="../HeicViewer/ThirdParty/Magick.NET-Notice.txt" Link="ThirdParty/Magick.NET-Notice.txt" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../README.md" Link="README.md" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../LICENSE" Link="LICENSE" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../THIRD_PARTY.md" Link="THIRD_PARTY.md" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
