@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="HEIC Viewer" Language="1033" Version="$(var.AppVersion)"
+           Manufacturer="HEIC Viewer" UpgradeCode="892E616C-2A0E-47C3-AE88-A1D31691D88C">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited" Platform="x64" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of HEIC Viewer is already installed." />
+    <Upgrade Id="892E616C-2A0E-47C3-AE88-A1D31691D88C">
+      <UpgradeVersion Minimum="$(var.AppVersion)" Maximum="$(var.AppVersion)" IncludeMinimum="yes" IncludeMaximum="yes" OnlyDetect="yes" Property="SAMEVERSIONFOUND" />
+    </Upgrade>
+    <Condition Message="This version of HEIC Viewer is already installed. Uninstall it first, or build an installer with a higher version number.">Installed OR NOT SAMEVERSIONFOUND</Condition>
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Condition Message="HEIC Viewer requires 64-bit Windows 10 version 1809 or newer.">Installed OR (VersionNT64 AND WINDOWSBUILDNUMBER &gt;= 17763)</Condition>
+    <Property Id="WINDOWSBUILDNUMBER">
+      <RegistrySearch Id="WindowsBuildSearch" Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion" Name="CurrentBuildNumber" Type="raw" Win64="yes" />
+    </Property>
+    <Property Id="ARPPRODUCTICON" Value="ViewerIcon" />
+    <Icon Id="ViewerIcon" SourceFile="$(var.AppSource)\HeicViewer.Native.exe" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="LocalProgramsFolder" Name="Programs">
+          <Directory Id="INSTALLFOLDER" Name="HEIC Viewer">
+            <Component Id="ViewerExe" Guid="942BF4F5-33E1-43E3-8AE6-7D83C0E7567C" Win64="yes">
+              <RegistryValue Root="HKCU" Key="Software\HEICViewer\Installer" Name="Executable" Type="integer" Value="1" KeyPath="yes" />
+              <File Id="ViewerExecutable" Source="$(var.AppSource)\HeicViewer.Native.exe">
+                <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="HEIC Viewer" WorkingDirectory="INSTALLFOLDER" Advertise="no" />
+              </File>
+              <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+              <RemoveFolder Id="RemoveLocalProgramsFolder" Directory="LocalProgramsFolder" On="uninstall" />
+            </Component>
+            <Component Id="NativeDecoder" Guid="A402EA68-DF7F-4781-BCC8-803BB502B66E" Win64="yes">
+              <RegistryValue Root="HKCU" Key="Software\HEICViewer\Installer" Name="Decoder" Type="integer" Value="1" KeyPath="yes" />
+              <File Id="NativeDecoderFile" Source="$(var.AppSource)\Magick.Native-Q8-x64.dll" />
+            </Component>
+            <Component Id="UsageInstructions" Guid="DF40BB90-3B0B-47C9-8E3C-35DD96CF4276" Win64="yes">
+              <RegistryValue Root="HKCU" Key="Software\HEICViewer\Installer" Name="Readme" Type="integer" Value="1" KeyPath="yes" />
+              <File Id="ReadmeFile" Source="$(var.AppSource)\README.md" />
+            </Component>
+            <Directory Id="NOTICESFOLDER" Name="ThirdParty">
+              <Component Id="ThirdPartyNotices" Guid="CA992D8B-6511-4FBB-A220-C725410220AE" Win64="yes">
+                <RegistryValue Root="HKCU" Key="Software\HEICViewer\Installer" Name="Notices" Type="integer" Value="1" KeyPath="yes" />
+                <File Id="MagickNotice" Source="$(var.AppSource)\ThirdParty\Magick.NET-Notice.txt" />
+                <RemoveFolder Id="RemoveNoticesFolder" On="uninstall" />
+              </Component>
+            </Directory>
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder" />
+    </Directory>
+    <Feature Id="MainFeature" Title="HEIC Viewer" Level="1" Absent="disallow">
+      <ComponentRef Id="ViewerExe" /><ComponentRef Id="NativeDecoder" />
+      <ComponentRef Id="UsageInstructions" /><ComponentRef Id="ThirdPartyNotices" />
+    </Feature>
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <UI>
+      <UIRef Id="WixUI_InstallDir" />
+      <!-- No application EULA has been specified. Skip the stock license dialog. -->
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="2">1</Publish>
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="2">1</Publish>
+    </UI>
+  </Product>
+</Wix>
