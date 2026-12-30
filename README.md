@@ -102,15 +102,15 @@ The output is `artifacts/installer/HeicViewer-1.0.0-x64.msi`. The script discove
 
 The MSI installs to `%LOCALAPPDATA%\Programs\HEIC Viewer`, creates a Start menu shortcut, and registers an uninstaller. It does not change your default image app. Keep its `UpgradeCode` and component GUIDs unchanged between releases. A higher version upgrades the existing installation; an older version or a separately built package with the same version is blocked.
 
-### Optional Inno Setup EXE
+The installer displays the project's MIT license before the installation-folder page and requires acceptance to continue. Its publisher is **Daddasoft**, and the license credits **Hicham Dadda (Daddasoft) and contributors**. Third-party libraries keep their separate licenses and notices.
 
-With [Inno Setup](https://jrsoftware.org/inno-setup/downloads) 6.3+ or 7 installed:
+`LICENSE` is the authoritative license text. Each MSI build regenerates `installer/License.rtf` from it using `scripts/Update-InstallerLicense.ps1`, then embeds that RTF in the WiX license dialog. To regenerate the installer copy separately:
 
 ```powershell
-pwsh -File scripts/Build-Installer.ps1 -Version 1.0.0
+pwsh -File scripts/Update-InstallerLicense.ps1
 ```
 
-This creates `artifacts/installer/HeicViewer-Setup-1.0.0-x64.exe`. It offers an optional desktop shortcut. Use `-CompilerPath` for a custom compiler location. Keep its `AppId` stable. Use one installer format consistently for releases; WiX MSI and Inno Setup EXE do not upgrade each other. GitHub release automation builds the WiX MSI.
+GitHub release automation builds this same WiX MSI and includes the plaintext license beside the application.
 
 ## Automated builds and releases
 

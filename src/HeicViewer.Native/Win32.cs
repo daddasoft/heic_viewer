@@ -25,6 +25,8 @@ internal static unsafe partial class Win32
     [LibraryImport("user32", EntryPoint="DispatchMessageW")] internal static partial nint DispatchMessage(ref Message m);
     [LibraryImport("user32")] internal static partial void PostQuitMessage(int code);
     [LibraryImport("user32", EntryPoint="PostMessageW")] internal static partial int PostMessage(nint w,uint m,nuint wp,nint lp);
+    [LibraryImport("user32", EntryPoint="SendMessageW")] internal static partial nint SendMessage(nint w,uint m,nuint wp,nint lp);
+    [LibraryImport("user32")] internal static partial int DestroyIcon(nint icon);
     [LibraryImport("user32")] internal static partial int ShowWindow(nint w,int command);
     [LibraryImport("user32")] internal static partial int GetClientRect(nint w,out Rect r);
     [LibraryImport("user32")] internal static partial int GetWindowRect(nint w,out Rect r);
@@ -59,6 +61,7 @@ internal static unsafe partial class Win32
     [LibraryImport("gdi32")] internal static partial int StretchDIBits(nint dc,int x,int y,int width,int height,int sx,int sy,int sw,int sh,byte* bits,ref BitmapInfo info,uint usage,uint rop);
     [LibraryImport("comdlg32", EntryPoint="GetOpenFileNameW")] internal static partial int GetOpenFileName(ref OpenFile file);
     [LibraryImport("shell32", EntryPoint="DragAcceptFiles")] internal static partial void DragAcceptFiles(nint w,int accept);
+    [LibraryImport("shell32", EntryPoint="ExtractIconExW", StringMarshalling=StringMarshalling.Utf16)] internal static partial uint ExtractIconEx(string file,int index,out nint large,out nint small,uint count);
     [LibraryImport("shell32", EntryPoint="DragQueryFileW")] internal static partial uint DragQueryFile(nint drop,uint index,char* buffer,uint count);
     [LibraryImport("shell32")] internal static partial void DragFinish(nint drop);
     [LibraryImport("shell32", EntryPoint="SHBrowseForFolderW")] internal static partial nint BrowseForFolder(ref BrowseInfo info);

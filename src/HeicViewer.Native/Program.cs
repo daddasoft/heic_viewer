@@ -16,7 +16,7 @@ internal static class Program
     private static readonly SemaphoreSlim decodeGate = new(1);
     private static readonly List<ActionButton> buttons = [];
     private static List<string> files = [];
-    private static nint window, font, titleFont;
+    private static nint window, font, titleFont, largeIcon, smallIcon;
     private static int index = -1, version, width = 1160, height = 780;
     private static Frame? frame;
     private static bool loading, fullscreen, dragging;
@@ -36,25 +36,38 @@ internal static class Program
         font = CreateFont(-15,0,0,0,400,0,0,0,1,0,0,5,0,"Segoe UI");
         titleFont = CreateFont(-23,0,0,0,500,0,0,0,1,0,0,5,0,"Segoe UI");
         var instance = GetModuleHandle(null);
+        // Use the executable's embedded icon for the title bar and task switcher.
+        if (Environment.ProcessPath is string executable)
+            ExtractIconEx(executable,0,out largeIcon,out smallIcon,1);
         fixed (char* cls = "HeicViewerNativeWindow")
         {
-            var definition = new WindowClass { Proc = &WindowProc, Instance = instance, Cursor = LoadCursor(0,32512), ClassName = cls };
+            var definition = new WindowClass { Proc = &WindowProc, Instance = instance, Icon = largeIcon, Cursor = LoadCursor(0,32512), ClassName = cls };
             if (RegisterClass(ref definition) == 0) return 1;
         }
         window = CreateWindow(0,"HeicViewerNativeWindow","HEIC Viewer · Native AOT",0x00CF0000,unchecked((int)0x80000000),unchecked((int)0x80000000),1160,780,0,0,instance,0);
         if (window == 0) return 1;
+        if (smallIcon!=0) SendMessage(window,0x0080,0,smallIcon); // WM_SETICON / ICON_SMALL
+        if (largeIcon!=0) SendMessage(window,0x0080,1,largeIcon); // WM_SETICON / ICON_BIG
         DragAcceptFiles(window,1);
         if (args.FirstOrDefault() == "--self-test")
         {
             try { SelfTest(args.Skip(1).FirstOrDefault()); return 0; }
             catch (Exception ex) { File.WriteAllText(Path.Combine(AppContext.BaseDirectory,"self-test-result.txt"),ex.ToString()); return 1; }
-            finally { DeleteObject(font); DeleteObject(titleFont); OleUninitialize(); }
+            finally { ReleaseResources(); }
         }
         ShowWindow(window,5);
         if (args.Length > 0) OpenPath(args[0]);
         while (GetMessage(out var message,0,0,0) > 0) { TranslateMessage(ref message); DispatchMessage(ref message); }
-        DeleteObject(font); DeleteObject(titleFont); OleUninitialize();
+        ReleaseResources();
         return 0;
+    }
+
+    private static void ReleaseResources()
+    {
+        DeleteObject(font); DeleteObject(titleFont);
+        if (largeIcon!=0) DestroyIcon(largeIcon);
+        if (smallIcon!=0 && smallIcon!=largeIcon) DestroyIcon(smallIcon);
+        OleUninitialize();
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
@@ -289,6 +302,7 @@ internal static class Program
         try
         {
             Check(!RuntimeFeature.IsDynamicCodeSupported,"Dynamic code generation disabled in native build");
+            Check(largeIcon!=0 && smallIcon!=0 && SendMessage(window,0x007F,0,0)==smallIcon && SendMessage(window,0x007F,1,0)==largeIcon,"Embedded app icon applied to native window");
             Check(MagickNET.SupportedFormats.Any(f => f.Format == MagickFormat.Heic && f.SupportsReading),"Native HEIC reader available");
             using(var image=new MagickImage(MagickColors.Coral,320,200)) { image.Write(Path.Combine(directory,"photo2.PNG")); image.Write(Path.Combine(directory,"photo10.jpg")); }
             File.WriteAllText(Path.Combine(directory,"photo3.heic"),"damaged");

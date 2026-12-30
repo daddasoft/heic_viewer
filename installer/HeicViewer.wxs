@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
   <Product Id="*" Name="HEIC Viewer" Language="1033" Version="$(var.AppVersion)"
-           Manufacturer="HEIC Viewer" UpgradeCode="892E616C-2A0E-47C3-AE88-A1D31691D88C">
+           Manufacturer="Daddasoft" UpgradeCode="892E616C-2A0E-47C3-AE88-A1D31691D88C">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited" Platform="x64" />
     <MajorUpgrade DowngradeErrorMessage="A newer version of HEIC Viewer is already installed." />
     <Upgrade Id="892E616C-2A0E-47C3-AE88-A1D31691D88C">
@@ -62,11 +62,7 @@
       <ComponentRef Id="ApplicationLicense" /><ComponentRef Id="DependencySummary" />
     </Feature>
     <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
-    <UI>
-      <UIRef Id="WixUI_InstallDir" />
-      <!-- No application EULA has been specified. Skip the stock license dialog. -->
-      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="2">1</Publish>
-      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="2">1</Publish>
-    </UI>
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
+    <UIRef Id="WixUI_InstallDir" />
   </Product>
 </Wix>

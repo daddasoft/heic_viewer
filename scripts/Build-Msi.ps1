@@ -13,6 +13,7 @@ if ($versionParts[0] -gt 255 -or $versionParts[1] -gt 255 -or $versionParts[2] -
     throw 'MSI versions must use major.minor.build with major/minor <= 255 and build <= 65535.'
 }
 $repoRoot = Split-Path -Parent $PSScriptRoot
+$licenseRtf = Join-Path $repoRoot 'installer/License.rtf'
 if (-not $WixBinPath) {
     $candleCommand = Get-Command candle.exe -ErrorAction SilentlyContinue
     if ($candleCommand) { $WixBinPath = Split-Path -Parent $candleCommand.Source }
@@ -49,12 +50,13 @@ foreach ($name in @('HeicViewer.Native.exe', 'Magick.Native-Q8-x64.dll', 'ThirdP
 foreach ($documentName in @('README.md', 'LICENSE', 'THIRD_PARTY.md')) {
     Copy-Item -LiteralPath (Join-Path $repoRoot $documentName) -Destination (Join-Path $sourcePath $documentName) -Force
 }
+& (Join-Path $PSScriptRoot 'Update-InstallerLicense.ps1')
 $outputPath = Join-Path $repoRoot 'artifacts/installer'
 $objectPath = Join-Path $outputPath 'wix-obj'
 New-Item -ItemType Directory -Path $objectPath -Force | Out-Null
 $wixObject = Join-Path $objectPath 'HeicViewer.wixobj'
 $msiPath = Join-Path $outputPath "HeicViewer-$Version-x64.msi"
-& $candlePath -nologo -arch x64 "-dAppVersion=$Version" "-dAppSource=$sourcePath" -out $wixObject (Join-Path $repoRoot 'installer/HeicViewer.wxs')
+& $candlePath -nologo -arch x64 "-dAppVersion=$Version" "-dAppSource=$sourcePath" "-dLicenseRtf=$licenseRtf" -out $wixObject (Join-Path $repoRoot 'installer/HeicViewer.wxs')
 if ($LASTEXITCODE -ne 0) { throw "WiX candle failed (exit $LASTEXITCODE)." }
 # ICE91 warns about profile folders in packages that might be installed per-machine.
 # This package explicitly installs per-user only. Keep all other ICE validation enabled.

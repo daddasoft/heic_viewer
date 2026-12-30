@@ -1,0 +1,6 @@
+Tool: built-in image_gen, edit mode, transparent_background=true.
+
+Final edit prompt:
+Edit only background and edge cleanup of this app icon. The main icon is the blue rounded slanted photo tile with yellow sun, turquoise mountain and large white/blue foreground mountain plus two lower-left horizontal streaks. Keep that intact. IMPORTANT: there are corrupted disconnected BLUE SPECKLES AND STRIPS floating ABOVE the top rounded edge, especially across x=450..1100 y=150..220. ERASE ALL of these disconnected blue scraps to full transparency. Also erase all small disconnected cyan/blue scraps outside the intended solid smooth icon silhouette around all sides and in lower-left cutout gaps. The top boundary must be one clean continuous rounded edge, with entirely transparent empty space above it. The two cutout gaps on the lower left must be clean transparent slots with smoothly rounded ends. Do not preserve any noise. Main icon interior fully opaque, outer negative space fully transparent, antialias only at clean edges. Same design, composition and colors; no new elements, background, text, shadow or extra border. Transparent RGBA PNG.
+
+The resulting RGBA PNG was converted to a multi-resolution ICO with Pillow, preserving transparency.
